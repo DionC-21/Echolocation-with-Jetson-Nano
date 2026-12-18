@@ -1,13 +1,20 @@
 """A pretend Arduino: makes the lines sonar_scanner.ino would send.
 
-The sonar head sits inside an empty rectangular room, and a sensor "measures"
-the distance to the wall it faces.
+The sonar head sits inside an empty rectangular room. For each servo step the
+three sensors "measure" the distance to the wall they face, and the result is
+written in the same text format as the real sketch: sensor,angle,distance_cm
 """
 
 import math
 from dataclasses import dataclass
+from typing import Iterator
 
-# This matches ECHO_TIMEOUT_US in arduino/sonar_scanner/sonar_scanner.ino.
+# These match the constants in arduino/sonar_scanner/sonar_scanner.ino.
+NUM_SENSORS = 3
+SENSOR_OFFSET_DEG = 120
+ANGLE_MIN = 0
+ANGLE_MAX = 180
+ANGLE_STEP = 5
 MAX_RANGE_CM = 25000 // 58    # the sketch stops listening after 25000 microseconds
 
 
@@ -40,3 +47,25 @@ class Room:
         cm = int(min(hits))
         return cm if cm <= MAX_RANGE_CM else 0
 
+
+def sweep_angles() -> Iterator[int]:
+    """Servo angles in the order the sketch visits them: up, back, repeat."""
+    angle, direction = ANGLE_MIN, 1
+    while True:
+        yield angle
+        angle += direction * ANGLE_STEP
+        if angle >= ANGLE_MAX:
+            angle, direction = ANGLE_MAX, -1
+        if angle <= ANGLE_MIN:
+            angle, direction = ANGLE_MIN, 1
+
+
+def serial_lines(room: Room, steps: int) -> Iterator[str]:
+    """Yield "READY", then three reading lines for each of `steps` servo steps."""
+    yield "READY"
+    angles = sweep_angles()
+    for _ in range(steps):
+        angle = next(angles)
+        for sensor in range(NUM_SENSORS):
+            bearing = (angle + SENSOR_OFFSET_DEG * sensor) % 360
+            yield f"{sensor},{angle},{room.distance_cm(bearing)}"
