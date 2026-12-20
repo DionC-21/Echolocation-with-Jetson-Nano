@@ -69,9 +69,61 @@ the servo angle.
 4. Close Serial Monitor before starting the Jetson's sensor service, since
    only one program can hold the serial port.
 
+## Running without the hardware
+
+The Python code runs on any computer with Python 3.8 or newer. A simulator
+stands in for the Arduino: it places the sonar head in an empty rectangular
+room and prints the lines the real sketch would send.
+
+```
+python3 -m tools.run_sim
+```
+
+That prints `READY` and then one full sweep (37 servo steps, three readings
+each). Options:
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--steps` | servo steps to simulate | 37 (one sweep) |
+| `--width`, `--depth` | room size in cm | 300, 200 |
+| `--x`, `--y` | where the sonar head stands, in cm | middle of the room |
+| `--delay` | seconds to wait between lines | 0 |
+
+For example, a head near one corner of a 4 m by 3 m room, saved to a file:
+
+```
+python3 -m tools.run_sim --width 400 --depth 300 --x 60 --y 60 > scan.txt
+```
+
+A wall more than 431 cm away reads 0, the same as the sketch when no echo
+comes back in time.
+
+## Tests
+
+The tests cover the line parser, the bearing and x, y math, the simulator
+and the command-line runner. They need `pytest`:
+
+```
+python3 -m pip install pytest
+python3 -m pytest
+```
+
+## Code layout
+
+| Path | What it does |
+|---|---|
+| `arduino/sonar_scanner/` | firmware that sweeps the servo and prints readings |
+| `mapping/reading.py` | parses one serial line into a `Reading` |
+| `mapping/geometry.py` | turns a reading into a bearing and an x, y point in cm |
+| `sim/fake_arduino.py` | simulated room that produces the same serial lines |
+| `tools/run_sim.py` | command-line runner for the simulator |
+| `tests/` | unit tests |
+
 ## Status
 
 - [x] Sonar head firmware and wiring
+- [x] Serial line parser and x, y conversion, with unit tests
+- [x] Simulator for working without the hardware
 - [ ] Docker services on the Jetson Nano (sensor reader, processing)
 - [ ] Occupancy-grid mapping
 - [ ] Drive motors and navigation
