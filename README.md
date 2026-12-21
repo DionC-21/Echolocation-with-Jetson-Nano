@@ -98,10 +98,25 @@ python3 -m tools.run_sim --width 400 --depth 300 --x 60 --y 60 > scan.txt
 A wall more than 431 cm away reads 0, the same as the sketch when no echo
 comes back in time.
 
+## Radar view
+
+`tools/plot_scan.py` draws a top-down picture of a scan: a dot for each echo
+and a gray line for each direction where no echo came back, since that
+direction is unknown rather than empty. It needs `matplotlib`:
+
+```
+python3 -m pip install matplotlib
+python3 -m tools.run_sim > scan.txt
+python3 -m tools.plot_scan scan.txt --out radar.png
+```
+
+Use `-` in place of the file name to read the lines from standard input.
+
 ## Tests
 
-The tests cover the line parser, the bearing and x, y math, the simulator
-and the command-line runner. They need `pytest`:
+The tests cover the line parser, the bearing and x, y math, the scan
+collector, the simulator and the command-line tools. They need `pytest`
+(the plot tests are skipped when `matplotlib` is not installed):
 
 ```
 python3 -m pip install pytest
@@ -115,8 +130,10 @@ python3 -m pytest
 | `arduino/sonar_scanner/` | firmware that sweeps the servo and prints readings |
 | `mapping/reading.py` | parses one serial line into a `Reading` |
 | `mapping/geometry.py` | turns a reading into a bearing and an x, y point in cm |
+| `mapping/scan.py` | collects serial lines into points and no-echo bearings |
 | `sim/fake_arduino.py` | simulated room that produces the same serial lines |
 | `tools/run_sim.py` | command-line runner for the simulator |
+| `tools/plot_scan.py` | draws a radar view of a scan as a PNG |
 | `tests/` | unit tests |
 
 ## Status
