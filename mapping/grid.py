@@ -43,3 +43,24 @@ class OccupancyGrid:
     def count(self, state: int) -> int:
         """How many cells are in the given state."""
         return sum(row.count(state) for row in self.cells)
+
+    def mark_echo(self, x_cm: float, y_cm: float) -> None:
+        """Record an echo from (x, y): free cells up to it, occupied where it hit.
+
+        The pulse left the head at (0, 0) and travelled in a straight line, so
+        every cell it crossed on the way is free. A cell already marked
+        occupied stays occupied, because another reading saw an object there.
+        """
+        end = self.cell_at(x_cm, y_cm)
+        distance = math.hypot(x_cm, y_cm)
+        step = self.cell_cm / 2    # half a cell, so no cell on the line is jumped over
+        for i in range(int(distance / step) + 1):
+            along = i * step / distance if distance else 0.0
+            cell = self.cell_at(x_cm * along, y_cm * along)
+            if cell is None or cell == end:
+                continue
+            row, col = cell
+            if self.cells[row][col] != OCCUPIED:
+                self.cells[row][col] = FREE
+        if end is not None:
+            self.cells[end[0]][end[1]] = OCCUPIED
