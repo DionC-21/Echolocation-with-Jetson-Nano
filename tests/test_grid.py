@@ -1,6 +1,8 @@
 import pytest
 
-from mapping.grid import FREE, OCCUPIED, UNKNOWN, OccupancyGrid
+from mapping.grid import FREE, OCCUPIED, UNKNOWN, OccupancyGrid, grid_from_scan
+from mapping.scan import read_scan
+from sim.fake_arduino import Room, serial_lines
 
 
 def test_new_grid_is_all_unknown():
@@ -80,3 +82,26 @@ def test_echo_at_the_head_marks_only_its_own_cell():
     grid.mark_echo(0, 0)
     assert grid.count(OCCUPIED) == 1
     assert grid.count(FREE) == 0
+
+
+def test_to_text_draws_the_head_free_cells_and_the_echo():
+    grid = OccupancyGrid(half_size_cm=30, cell_cm=10)
+    grid.mark_echo(25, 0)
+    grid.mark_echo(0, -25)
+    assert grid.to_text().split("\n") == ["", "", "   H.#", "   .", "   .", "   #"]
+
+
+def test_grid_from_scan_maps_a_simulated_room():
+    # Head in the middle of a 300 x 200 cm room: walls at x = +-150, y = +-100.
+    grid = grid_from_scan(read_scan(serial_lines(Room(), 37)), half_size_cm=200)
+    assert grid.state_at(155, 0) == OCCUPIED     # the wall straight ahead, at x = 150
+    assert grid.state_at(-145, 0) == OCCUPIED    # the wall behind, at x = -150
+    assert grid.state_at(100, 0) == FREE         # open floor on the way there
+    assert grid.state_at(180, 0) == UNKNOWN      # behind the wall: never measured
+
+
+def test_no_echo_readings_leave_the_grid_unknown():
+    scan = read_scan(serial_lines(Room(1000, 1000, 500, 500), 37))
+    assert scan.points == []
+    grid = grid_from_scan(scan)
+    assert grid.count(UNKNOWN) == grid.size * grid.size

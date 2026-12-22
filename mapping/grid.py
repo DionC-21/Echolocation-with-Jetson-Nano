@@ -8,6 +8,8 @@ came from there). The sonar head sits at the center of the grid, at (0, 0).
 import math
 from typing import Optional, Tuple
 
+from mapping.scan import Scan
+
 UNKNOWN = 0     # nothing measured here yet
 FREE = 1        # a sound pulse crossed this cell without hitting anything
 OCCUPIED = 2    # an echo came back from this cell
@@ -64,3 +66,30 @@ class OccupancyGrid:
                 self.cells[row][col] = FREE
         if end is not None:
             self.cells[end[0]][end[1]] = OCCUPIED
+
+    def to_text(self) -> str:
+        """Draw the grid as text: '#' occupied, '.' free, ' ' unknown, 'H' head.
+
+        The top line is the largest y, so the picture matches a view from above.
+        """
+        symbols = {UNKNOWN: " ", FREE: ".", OCCUPIED: "#"}
+        lines = []
+        for row in range(self.size - 1, -1, -1):
+            chars = [symbols[state] for state in self.cells[row]]
+            if row == self.half_cells:
+                chars[self.half_cells] = "H"
+            lines.append("".join(chars).rstrip())
+        return "\n".join(lines)
+
+
+def grid_from_scan(scan: Scan, half_size_cm: float = 450,
+                   cell_cm: float = 10) -> OccupancyGrid:
+    """Build a grid from a Scan's echo points.
+
+    Directions with no echo are left alone, so they stay UNKNOWN: the wall
+    may be too far away, or at an angle that bounced the sound elsewhere.
+    """
+    grid = OccupancyGrid(half_size_cm, cell_cm)
+    for x_cm, y_cm in scan.points:
+        grid.mark_echo(x_cm, y_cm)
+    return grid
