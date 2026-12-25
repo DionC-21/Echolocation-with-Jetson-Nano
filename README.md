@@ -112,10 +112,50 @@ python3 -m tools.plot_scan scan.txt --out radar.png
 
 Use `-` in place of the file name to read the lines from standard input.
 
+## Text map
+
+`tools/show_map.py` builds an occupancy grid from a scan and prints it in the
+terminal. It needs nothing beyond Python, so it also works over SSH on the
+Jetson:
+
+```
+python3 -m tools.run_sim --width 110 --depth 70 > scan.txt
+python3 -m tools.show_map scan.txt
+```
+
+```
+############
+#..........#
+#..........#
+#.....H....#
+#..........#
+#..........#
+#..........#
+############
+36 occupied and 60 free cells of 10 cm, from 111 echoes (0 readings with no echo, 1 lines skipped)
+```
+
+| Symbol | Meaning |
+|---|---|
+| `#` | occupied: an echo came from this cell |
+| `.` | free: a pulse passed through this cell |
+| blank | unknown: no reading says anything about this cell |
+| `H` | the sonar head |
+
+Only the measured part of the grid is printed. Options:
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--cell` | width of one map cell in cm | 10 |
+| `--size` | how far the map reaches from the head in cm | 450 |
+| `--full` | print the whole grid, including the unknown border | off |
+
+Use `-` in place of the file name to read the lines from standard input.
+
 ## Tests
 
 The tests cover the line parser, the bearing and x, y math, the scan
-collector, the simulator and the command-line tools. They need `pytest`
+collector, the occupancy grid, the simulator and the command-line tools. They need `pytest`
 (the plot tests are skipped when `matplotlib` is not installed):
 
 ```
@@ -135,6 +175,7 @@ python3 -m pytest
 | `sim/fake_arduino.py` | simulated room that produces the same serial lines |
 | `tools/run_sim.py` | command-line runner for the simulator |
 | `tools/plot_scan.py` | draws a radar view of a scan as a PNG |
+| `tools/show_map.py` | prints the occupancy grid of a scan as text |
 | `tests/` | unit tests |
 
 ## Status
@@ -142,8 +183,8 @@ python3 -m pytest
 - [x] Sonar head firmware and wiring
 - [x] Serial line parser and x, y conversion, with unit tests
 - [x] Simulator for working without the hardware
+- [x] Occupancy-grid mapping, with a radar plot and a text map
 - [ ] Docker services on the Jetson Nano (sensor reader, processing)
-- [ ] Occupancy-grid mapping
 - [ ] Drive motors and navigation
 
 ## Hardware
