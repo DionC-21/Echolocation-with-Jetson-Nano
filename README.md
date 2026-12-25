@@ -163,6 +163,9 @@ python3 -m pip install pytest
 python3 -m pytest
 ```
 
+GitHub Actions runs the same tests on every push to `main` and on pull
+requests (see `.github/workflows/tests.yml`).
+
 ## Code layout
 
 | Path | What it does |
