@@ -91,6 +91,28 @@ def test_to_text_draws_the_head_free_cells_and_the_echo():
     assert grid.to_text().split("\n") == ["", "", "   H.#", "   .", "   .", "   #"]
 
 
+def test_known_bounds_is_the_head_cell_on_an_empty_grid():
+    grid = OccupancyGrid(half_size_cm=100, cell_cm=10)
+    assert grid.known_bounds() == (10, 10, 10, 10)
+
+
+def test_known_bounds_covers_every_measured_cell():
+    grid = OccupancyGrid(half_size_cm=100, cell_cm=10)
+    grid.mark_echo(25, 0)
+    grid.mark_echo(0, -25)
+    assert grid.known_bounds() == (7, 10, 10, 12)
+
+
+def test_cropped_text_drops_the_unknown_border():
+    grid = OccupancyGrid(half_size_cm=450, cell_cm=10)
+    grid.mark_echo(25, 0)
+    grid.mark_echo(0, -25)
+    assert grid.to_text(crop=True).split("\n") == ["H.#", ".", ".", "#"]
+
+
+def test_cropped_text_of_an_empty_grid_is_just_the_head():
+    assert OccupancyGrid().to_text(crop=True) == "H"
+
 def test_grid_from_scan_maps_a_simulated_room():
     # Head in the middle of a 300 x 200 cm room: walls at x = +-150, y = +-100.
     grid = grid_from_scan(read_scan(serial_lines(Room(), 37)), half_size_cm=200)

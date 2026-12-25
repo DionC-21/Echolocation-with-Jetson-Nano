@@ -67,20 +67,39 @@ class OccupancyGrid:
         if end is not None:
             self.cells[end[0]][end[1]] = OCCUPIED
 
-    def to_text(self) -> str:
+    def known_bounds(self) -> Tuple[int, int, int, int]:
+        """Smallest box of cells holding the head and every measured cell.
+
+        Returned as (first_row, last_row, first_col, last_col), all inclusive.
+        """
+        rows = [self.half_cells]
+        cols = [self.half_cells]
+        for row, states in enumerate(self.cells):
+            for col, state in enumerate(states):
+                if state != UNKNOWN:
+                    rows.append(row)
+                    cols.append(col)
+        return (min(rows), max(rows), min(cols), max(cols))
+
+    def to_text(self, crop: bool = False) -> str:
         """Draw the grid as text: '#' occupied, '.' free, ' ' unknown, 'H' head.
 
         The top line is the largest y, so the picture matches a view from above.
+        With crop=True the unknown border is cut off, so a big grid that was
+        only measured near the middle still fits on a terminal screen.
         """
         symbols = {UNKNOWN: " ", FREE: ".", OCCUPIED: "#"}
+        if crop:
+            first_row, last_row, first_col, last_col = self.known_bounds()
+        else:
+            first_row, last_row, first_col, last_col = 0, self.size - 1, 0, self.size - 1
         lines = []
-        for row in range(self.size - 1, -1, -1):
+        for row in range(last_row, first_row - 1, -1):
             chars = [symbols[state] for state in self.cells[row]]
             if row == self.half_cells:
                 chars[self.half_cells] = "H"
-            lines.append("".join(chars).rstrip())
+            lines.append("".join(chars[first_col:last_col + 1]).rstrip())
         return "\n".join(lines)
-
 
 def grid_from_scan(scan: Scan, half_size_cm: float = 450,
                    cell_cm: float = 10) -> OccupancyGrid:
