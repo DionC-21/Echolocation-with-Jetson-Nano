@@ -72,8 +72,9 @@ the servo angle.
 ## Running without the hardware
 
 The Python code runs on any computer with Python 3.8 or newer. A simulator
-stands in for the Arduino: it places the sonar head in an empty rectangular
-room and prints the lines the real sketch would send.
+stands in for the Arduino: it places the sonar head in a rectangular room,
+which can also hold box-shaped obstacles, and prints the lines the real
+sketch would send.
 
 ```
 python3 -m tools.run_sim
@@ -87,6 +88,7 @@ each). Options:
 | `--steps` | servo steps to simulate | 37 (one sweep) |
 | `--width`, `--depth` | room size in cm | 300, 200 |
 | `--x`, `--y` | where the sonar head stands, in cm | middle of the room |
+| `--box X,Y,WIDTH,DEPTH` | add a box obstacle; can be given more than once | no boxes |
 | `--delay` | seconds to wait between lines | 0 |
 
 For example, a head near one corner of a 4 m by 3 m room, saved to a file:
@@ -97,6 +99,33 @@ python3 -m tools.run_sim --width 400 --depth 300 --x 60 --y 60 > scan.txt
 
 A wall more than 431 cm away reads 0, the same as the sketch when no echo
 comes back in time.
+
+### Adding obstacles
+
+`--box` puts a box on the floor. Its four numbers are in cm: the x and y of
+the corner nearest the room's (0, 0) corner, then its size along x and along
+y. The sonar head cannot stand inside a box. Each simulated sensor reads the
+nearest wall or box along one straight line.
+
+```
+python3 -m tools.run_sim --width 110 --depth 70 --box 80,20,20,20 | python3 -m tools.show_map -
+```
+
+```
+############
+#..........#
+#..........#
+#.....H.#.
+#.......#
+#.......#
+#..........
+###########
+34 occupied and 52 free cells of 10 cm, from 111 echoes (0 readings with no echo, 1 lines skipped)
+```
+
+The three `#` to the right of the head are the side of the box facing it.
+The cells behind the box stay blank: no pulse reached them, so the map
+leaves them unknown instead of calling them free.
 
 ## Radar view
 
@@ -175,7 +204,7 @@ requests (see `.github/workflows/tests.yml`).
 | `mapping/geometry.py` | turns a reading into a bearing and an x, y point in cm |
 | `mapping/scan.py` | collects serial lines into points and no-echo bearings |
 | `mapping/grid.py` | occupancy grid: marks cells free, occupied or unknown from a scan |
-| `sim/fake_arduino.py` | simulated room that produces the same serial lines |
+| `sim/fake_arduino.py` | simulated room, with optional box obstacles, that produces the same serial lines |
 | `tools/run_sim.py` | command-line runner for the simulator |
 | `tools/plot_scan.py` | draws a radar view of a scan as a PNG |
 | `tools/show_map.py` | prints the occupancy grid of a scan as text |
