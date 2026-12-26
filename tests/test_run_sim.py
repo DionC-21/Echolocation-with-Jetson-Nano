@@ -34,3 +34,30 @@ def test_head_outside_the_room_is_an_error(capsys):
 def test_negative_steps_is_an_error():
     with pytest.raises(SystemExit):
         main(["--steps", "-1"])
+
+
+def test_box_option_puts_an_obstacle_in_the_room(capsys):
+    main(["--steps", "1", "--box", "200,90,20,20"])
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1] == "0,0,50"    # the box's near side is 200 - 150 cm from the head
+
+
+def test_box_option_can_be_repeated(capsys):
+    main(["--steps", "37", "--box", "200,90,20,20", "--box", "140,150,20,20"])
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1] == "0,0,50"
+    assert "0,90,50" in lines    # the second box is 150 - 100 cm above the head
+
+
+@pytest.mark.parametrize("text", ["200,90,20", "200,90,wide,20", "200,90,0,20"])
+def test_bad_box_is_an_error(text, capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--box", text])
+    assert stop.value.code == 2
+    assert "box" in capsys.readouterr().err
+
+
+def test_box_around_the_head_is_an_error(capsys):
+    with pytest.raises(SystemExit):
+        main(["--box", "140,90,20,20"])
+    assert "inside a box" in capsys.readouterr().err

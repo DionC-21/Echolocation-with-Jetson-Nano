@@ -14,9 +14,23 @@ import sys
 import time
 from typing import List, Optional
 
-from sim.fake_arduino import Room, serial_lines
+from sim.fake_arduino import Box, Room, serial_lines
 
 ONE_SWEEP_STEPS = 37    # servo steps from 0 to 180 degrees, 5 degrees apart
+
+
+def parse_box(text: str) -> Box:
+    """Turn "x,y,width,depth" (all in cm) into a Box for the --box option."""
+    parts = text.split(",")
+    if len(parts) != 4:
+        raise argparse.ArgumentTypeError("a box needs four numbers: x,y,width,depth")
+    try:
+        x_cm, y_cm, width_cm, depth_cm = (float(part) for part in parts)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number in box {text!r}")
+    if width_cm <= 0 or depth_cm <= 0:
+        raise argparse.ArgumentTypeError("box width and depth must be above 0")
+    return Box(x_cm, y_cm, width_cm, depth_cm)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -33,6 +47,10 @@ def build_parser() -> argparse.ArgumentParser:
                         help="sonar head x position in cm (default: middle)")
     parser.add_argument("--y", type=float, default=None,
                         help="sonar head y position in cm (default: middle)")
+    parser.add_argument("--box", type=parse_box, action="append", default=[],
+                        metavar="X,Y,WIDTH,DEPTH",
+                        help="add a box obstacle, in cm from the room's corner "
+                             "(can be given more than once)")
     parser.add_argument("--delay", type=float, default=0.0,
                         help="seconds to wait between lines (default: 0)")
     return parser
@@ -49,7 +67,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     head_x = args.width / 2 if args.x is None else args.x
     head_y = args.depth / 2 if args.y is None else args.y
     try:
-        room = Room(args.width, args.depth, head_x, head_y)
+        room = Room(args.width, args.depth, head_x, head_y, tuple(args.box))
     except ValueError as error:
         parser.error(str(error))
     try:
