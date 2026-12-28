@@ -61,6 +61,34 @@ bearing = (angle + 120 * sensor) % 360
 Set `SEND_BEARING` to `true` in the sketch to send that bearing in place of
 the servo angle.
 
+## Bench tests
+
+Two small sketches check the parts one at a time before the full scanner
+runs. Upload each one like the main sketch (steps below) and open Serial
+Monitor at 9600 baud.
+
+**Sensors** (`arduino/sensor_test/sensor_test.ino`): the servo stays still.
+Put a flat object at a distance you measured with a tape, facing one sensor.
+Each round fires every sensor ten times and prints lines in this form:
+
+```
+sensor 0: 10/10 echoes, 99 to 101 cm
+```
+
+| What you see | What to check |
+|---|---|
+| `0/10 echoes` | wiring of that sensor, and that something is within about 4 m |
+| only some echoes | loose wires, or an object that is slanted or soft |
+| steady but wrong distance | measure again from the front of the sensor |
+
+**Servo** (`arduino/servo_test/servo_test.ino`): the platform holds 0°, 45°,
+90°, 135° and 180° for two seconds each, then goes back the same way.
+
+| What you see | What to check |
+|---|---|
+| `READY` appears again | the Arduino reset: check the servo's power supply |
+| wires pull tight at one end | set `ANGLE_MIN` or `ANGLE_MAX` in `sonar_scanner.ino` to the last good angle |
+
 ## Running the Arduino sketch
 
 1. Open `arduino/sonar_scanner/sonar_scanner.ino` in the Arduino IDE.
@@ -205,6 +233,8 @@ requests (see `.github/workflows/tests.yml`).
 | Path | What it does |
 |---|---|
 | `arduino/sonar_scanner/` | firmware that sweeps the servo and prints readings |
+| `arduino/sensor_test/` | bench test: echo count and distance range for each sensor |
+| `arduino/servo_test/` | bench test: holds the servo at five angles |
 | `mapping/reading.py` | parses one serial line into a `Reading` |
 | `mapping/geometry.py` | turns a reading into a bearing and an x, y point in cm |
 | `mapping/scan.py` | collects serial lines into points and no-echo bearings |
