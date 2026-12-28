@@ -192,6 +192,11 @@ python3 -m pip install pytest
 python3 -m pytest
 ```
 
+The sketch tests compile the Arduino code with `g++` against a small mock of
+the Arduino core (`tests/arduino_mock/`) and check the lines it prints. They
+are skipped when `g++` is not installed. They check the logic only, not the
+wiring or the timing of the real parts.
+
 GitHub Actions runs the same tests on every push to `main` and on pull
 requests (see `.github/workflows/tests.yml`).
 
