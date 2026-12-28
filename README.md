@@ -209,6 +209,7 @@ requests (see `.github/workflows/tests.yml`).
 | `mapping/geometry.py` | turns a reading into a bearing and an x, y point in cm |
 | `mapping/scan.py` | collects serial lines into points and no-echo bearings |
 | `mapping/grid.py` | occupancy grid: marks cells free, occupied or unknown from a scan |
+| `drive/safety.py` | says if the path ahead is clear, blocked or unknown, from a scan |
 | `sim/fake_arduino.py` | simulated room, with optional box obstacles, that produces the same serial lines |
 | `tools/run_sim.py` | command-line runner for the simulator |
 | `tools/plot_scan.py` | draws a radar view of a scan as a PNG |
@@ -222,6 +223,7 @@ requests (see `.github/workflows/tests.yml`).
 - [x] Simulator for working without the hardware
 - [x] Occupancy-grid mapping, with a radar plot and a text map
 - [ ] Docker services on the Jetson Nano (sensor reader, processing)
+- [x] Safety check for the path ahead (logic only, not connected to motors)
 - [ ] Drive motors and navigation
 
 ## Hardware
