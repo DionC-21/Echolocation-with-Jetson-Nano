@@ -209,6 +209,22 @@ Only the measured part of the grid is printed. Options:
 
 Use `-` in place of the file name to read the lines from standard input.
 
+## Safety stop
+
+`drive/guard.py` checks each driving command against the last scan before it
+becomes wheel speeds. It is not connected to motors yet.
+
+| Situation | Result |
+|---|---|
+| path in the driving direction is clear | the command runs |
+| something is within 40 cm in a 30 cm wide strip | stop |
+| no echo that way, or it was never measured | stop, since it is unknown |
+| the scan finished more than 2 seconds ago | stop |
+| turning on the spot, with a fresh scan | the command runs, so the vehicle can turn away |
+
+Distances are measured from the sonar head, not the front bumper. Curves are
+rejected, because they leave the strip that was checked.
+
 ## Tests
 
 The tests cover the line parser, the bearing and x, y math, the scan
@@ -242,6 +258,7 @@ requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
 | `mapping/grid.py` | occupancy grid: marks cells free, occupied or unknown from a scan |
 | `drive/safety.py` | says if the path ahead is clear, blocked or unknown, from a scan |
 | `drive/wheels.py` | turns a forward and a turning speed into left and right wheel speeds |
+| `drive/guard.py` | safety stop: cancels a driving command unless the path is known to be clear |
 | `sim/fake_arduino.py` | simulated room, with optional box obstacles, that produces the same serial lines |
 | `tools/run_sim.py` | command-line runner for the simulator |
 | `tools/plot_scan.py` | draws a radar view of a scan as a PNG |
@@ -255,7 +272,7 @@ requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
 - [x] Simulator for working without the hardware
 - [x] Occupancy-grid mapping, with a radar plot and a text map
 - [ ] Docker services on the Jetson Nano (sensor reader, processing)
-- [x] Safety check for the path ahead (logic only, not connected to motors)
+- [x] Safety check and safety stop (logic only, not connected to motors)
 - [ ] Drive motors and navigation
 
 ## Hardware
