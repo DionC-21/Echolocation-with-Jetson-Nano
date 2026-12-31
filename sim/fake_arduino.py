@@ -102,12 +102,15 @@ def sweep_angles() -> Iterator[int]:
             angle, direction = ANGLE_MIN, 1
 
 
-def serial_lines(room: Room, steps: int) -> Iterator[str]:
-    """Yield "READY", then three reading lines for each of `steps` servo steps."""
+def serial_lines(room: Room, steps: int, heading_deg: float = 0) -> Iterator[str]:
+    """Yield "READY", then three reading lines for each of `steps` servo steps.
+
+    `heading_deg` is how far the whole platform is turned in the room.
+    """
     yield "READY"
     angles = sweep_angles()
     for _ in range(steps):
         angle = next(angles)
         for sensor in range(NUM_SENSORS):
             bearing = (angle + SENSOR_OFFSET_DEG * sensor) % 360
-            yield f"{sensor},{angle},{room.distance_cm(bearing)}"
+            yield f"{sensor},{angle},{room.distance_cm(heading_deg + bearing)}"

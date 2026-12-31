@@ -225,6 +225,10 @@ becomes wheel speeds. It is not connected to motors yet.
 Distances are measured from the sonar head, not the front bumper. Curves are
 rejected, because they leave the strip that was checked.
 
+`tests/test_vehicle.py` tries it in the simulator: a vehicle that drives
+straight at a box hits it without the safety stop, and halts 30 to 40 cm away
+with it. The simulated vehicle has no body size and its wheels never slip.
+
 ## Tests
 
 The tests cover the line parser, the bearing and x, y math, the scan
@@ -260,6 +264,7 @@ requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
 | `drive/wheels.py` | turns a forward and a turning speed into left and right wheel speeds |
 | `drive/guard.py` | safety stop: cancels a driving command unless the path is known to be clear |
 | `sim/fake_arduino.py` | simulated room, with optional box obstacles, that produces the same serial lines |
+| `sim/vehicle.py` | simulated two-wheel vehicle that scans and moves around the room |
 | `tools/run_sim.py` | command-line runner for the simulator |
 | `tools/plot_scan.py` | draws a radar view of a scan as a PNG |
 | `tools/show_map.py` | prints the occupancy grid of a scan as text |
