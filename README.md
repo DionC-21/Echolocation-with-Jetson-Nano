@@ -241,6 +241,7 @@ requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
 | `mapping/scan.py` | collects serial lines into points and no-echo bearings |
 | `mapping/grid.py` | occupancy grid: marks cells free, occupied or unknown from a scan |
 | `drive/safety.py` | says if the path ahead is clear, blocked or unknown, from a scan |
+| `drive/wheels.py` | turns a forward and a turning speed into left and right wheel speeds |
 | `sim/fake_arduino.py` | simulated room, with optional box obstacles, that produces the same serial lines |
 | `tools/run_sim.py` | command-line runner for the simulator |
 | `tools/plot_scan.py` | draws a radar view of a scan as a PNG |
