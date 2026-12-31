@@ -226,7 +226,8 @@ are skipped when `g++` is not installed. They check the logic only, not the
 wiring or the timing of the real parts.
 
 GitHub Actions runs the same tests on every push to `main` and on pull
-requests (see `.github/workflows/tests.yml`).
+requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
+`.github/workflows/tests.yml`).
 
 ## Code layout
 

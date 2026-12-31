@@ -10,11 +10,12 @@ permissions:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    # Fixed release: newer images no longer offer the oldest Python below.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.8", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
