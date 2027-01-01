@@ -63,8 +63,8 @@ the servo angle.
 
 ## Bench tests
 
-Two small sketches check the parts one at a time before the full scanner
-runs. Upload each one like the main sketch (steps below) and open Serial
+Three small sketches check the parts one at a time before the full programs
+run. Upload each one like the main sketch (steps below) and open Serial
 Monitor at 9600 baud.
 
 **Sensors** (`arduino/sensor_test/sensor_test.ino`): the servo stays still.
@@ -88,6 +88,17 @@ sensor 0: 10/10 echoes, 99 to 101 cm
 |---|---|
 | `READY` appears again | the Arduino reset: check the servo's power supply |
 | wires pull tight at one end | set `ANGLE_MIN` or `ANGLE_MAX` in `sonar_scanner.ino` to the last good angle |
+
+**Motors** (`arduino/motor_test/motor_test.ino`): put the vehicle on a stand
+first, so the wheels turn in the air. Each side runs forward and backward for
+one second at 60% speed, and the name of the move is printed as it starts.
+The wiring for the L298N driver is at the top of the sketch.
+
+| What you see | What to check |
+|---|---|
+| a wheel turns the wrong way | swap that motor's two wires on the L298N |
+| the left and right sides are mixed up | swap the two motors on the L298N |
+| a motor hums but does not turn | the motor battery, or raise `TEST_PERCENT` |
 
 ## Running the Arduino sketch
 
@@ -256,6 +267,7 @@ requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
 | `arduino/sonar_scanner/` | firmware that sweeps the servo and prints readings |
 | `arduino/sensor_test/` | bench test: echo count and distance range for each sensor |
 | `arduino/servo_test/` | bench test: holds the servo at five angles |
+| `arduino/motor_test/` | bench test: runs each drive motor forward and backward |
 | `mapping/reading.py` | parses one serial line into a `Reading` |
 | `mapping/geometry.py` | turns a reading into a bearing and an x, y point in cm |
 | `mapping/scan.py` | collects serial lines into points and no-echo bearings |

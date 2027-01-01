@@ -10,8 +10,8 @@ REPO = Path(__file__).resolve().parent.parent
 MOCK = REPO / "tests" / "arduino_mock"
 
 
-def run_sketch(name, build_dir, loops, echoes=()):
-    """Run arduino/<name>/<name>.ino; return its serial lines and servo angles.
+def run_events(name, build_dir, loops, echoes=()):
+    """Run arduino/<name>/<name>.ino; return its serial lines and the mock's log.
 
     `echoes` holds (echo pin, microseconds) pairs, replayed in order for each pin.
     """
@@ -25,5 +25,27 @@ def run_sketch(name, build_dir, loops, echoes=()):
     numbers = [str(number) for echo in echoes for number in echo]
     result = subprocess.run([str(program), str(loops)] + numbers,
                             capture_output=True, text=True, check=True)
-    angles = [int(line.split()[1]) for line in result.stderr.splitlines()]
-    return result.stdout.splitlines(), angles
+    events = [line.split() for line in result.stderr.splitlines()]
+    return result.stdout.splitlines(), events
+
+
+def run_sketch(name, build_dir, loops, echoes=()):
+    """Run a sketch; return its serial lines and the servo angles it set."""
+    lines, events = run_events(name, build_dir, loops, echoes)
+    return lines, [int(event[1]) for event in events if event[0] == "servo"]
+
+
+def motor_holds(events):
+    """List (left, right, ms): what the motors did during each wait.
+
+    Speeds are the PWM value, 0 to 255, and negative when running backward.
+    """
+    pins, holds = {}, []
+    for kind, *numbers in events:
+        if kind in ("pin", "pwm"):
+            pins[int(numbers[0])] = int(numbers[1])
+        elif kind == "wait":
+            left = pins[5] * (pins[14] - pins[15])     # ENA, IN1 (A0), IN2 (A1)
+            right = pins[6] * (pins[16] - pins[17])    # ENB, IN3 (A2), IN4 (A3)
+            holds.append((left, right, int(numbers[0])))
+    return holds

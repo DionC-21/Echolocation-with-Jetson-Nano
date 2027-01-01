@@ -1,5 +1,6 @@
 // A tiny stand-in for the Arduino core, so a sketch can run on a computer.
-// Text sent to Serial goes to standard output. Servo moves go to standard error.
+// Text sent to Serial goes to standard output. Servo moves, pin writes and waits
+// go to standard error, one per line.
 #pragma once
 #include <cstdlib>
 #include <iostream>
@@ -7,6 +8,7 @@
 #include <vector>
 
 const int LOW = 0, HIGH = 1, INPUT = 0, OUTPUT = 1;
+const int A0 = 14, A1 = 15, A2 = 16, A3 = 17;    // pin numbers on the Uno
 
 inline std::map<int, int> pin_modes;
 inline std::map<int, std::vector<unsigned long>> echoes;    // echo times to replay, per pin
@@ -19,8 +21,15 @@ inline void require_mode(int pin, int mode) {
 }
 
 inline void pinMode(int pin, int mode) { pin_modes[pin] = mode; }
-inline void digitalWrite(int pin, int) { require_mode(pin, OUTPUT); }
-inline void delay(unsigned long) {}                 // no waiting, so tests stay fast
+inline void digitalWrite(int pin, int level) {
+  require_mode(pin, OUTPUT);
+  std::cerr << "pin " << pin << " " << level << "\n";
+}
+inline void analogWrite(int pin, int value) {
+  require_mode(pin, OUTPUT);
+  std::cerr << "pwm " << pin << " " << value << "\n";
+}
+inline void delay(unsigned long ms) { std::cerr << "wait " << ms << "\n"; }    // logged, not waited
 inline void delayMicroseconds(unsigned int) {}
 
 // Replays the pin's echo times in a loop; like the real one, gives 0 on a timeout.
