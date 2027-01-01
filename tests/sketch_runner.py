@@ -10,10 +10,12 @@ REPO = Path(__file__).resolve().parent.parent
 MOCK = REPO / "tests" / "arduino_mock"
 
 
-def run_events(name, build_dir, loops, echoes=()):
+def run_events(name, build_dir, loops, echoes=(), commands=()):
     """Run arduino/<name>/<name>.ino; return its serial lines and the mock's log.
 
+    `name` can also be the full path of another sketch, without its .ino.
     `echoes` holds (echo pin, microseconds) pairs, replayed in order for each pin.
+    `commands` holds (ms, text) pairs: serial lines sent to the sketch at that time.
     """
     if shutil.which("g++") is None:
         pytest.skip("g++ is needed to compile the sketches")
@@ -23,7 +25,8 @@ def run_events(name, build_dir, loops, echoes=()):
                     f'-DSKETCH="{sketch}"', str(MOCK / "run_sketch.cpp"),
                     "-o", str(program)], check=True)
     numbers = [str(number) for echo in echoes for number in echo]
-    result = subprocess.run([str(program), str(loops)] + numbers,
+    sent = "".join(f"{ms} {text}\n" for ms, text in commands)
+    result = subprocess.run([str(program), str(loops)] + numbers, input=sent,
                             capture_output=True, text=True, check=True)
     events = [line.split() for line in result.stderr.splitlines()]
     return result.stdout.splitlines(), events
