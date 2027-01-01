@@ -268,6 +268,7 @@ requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
 | `arduino/sensor_test/` | bench test: echo count and distance range for each sensor |
 | `arduino/servo_test/` | bench test: holds the servo at five angles |
 | `arduino/motor_test/` | bench test: runs each drive motor forward and backward |
+| `arduino/motor_driver/` | firmware that runs the drive motors from serial commands |
 | `mapping/reading.py` | parses one serial line into a `Reading` |
 | `mapping/geometry.py` | turns a reading into a bearing and an x, y point in cm |
 | `mapping/scan.py` | collects serial lines into points and no-echo bearings |
