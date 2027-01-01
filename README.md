@@ -240,6 +240,31 @@ rejected, because they leave the strip that was checked.
 straight at a box hits it without the safety stop, and halts 30 to 40 cm away
 with it. The simulated vehicle has no body size and its wheels never slip.
 
+## Motor commands
+
+`arduino/motor_driver/motor_driver.ino` runs the two drive motors through an
+L298N driver. It takes one command per line at 9600 baud, with the speed of
+each side as a whole percent from -100 (backward) to 100 (forward):
+
+```
+M,<left>,<right>
+M,50,50
+```
+
+Two things stop the motors: the command `M,0,0`, and half a second without a
+valid command (the sketch then prints `TIMEOUT`). The second one covers a
+crashed program or a pulled USB cable, and it means the sender has to keep
+repeating its command. Lines that are not valid are ignored.
+
+`drive/motor_line.py` writes that line from the wheel speeds the safety stop
+allows. A test sends its lines to the real sketch on the mock Arduino and
+checks the motor pins. Nothing in the repo opens the serial port for driving
+yet.
+
+An Arduino runs one sketch at a time, so this sketch and the sonar scanner
+cannot share one board yet. The logic is tested on the mock Arduino, but it
+has not been run with real motors.
+
 ## Tests
 
 The tests cover the line parser, the bearing and x, y math, the scan
@@ -276,6 +301,7 @@ requests, on Python 3.8 (the oldest version supported here) and 3.12 (see
 | `drive/safety.py` | says if the path ahead is clear, blocked or unknown, from a scan |
 | `drive/wheels.py` | turns a forward and a turning speed into left and right wheel speeds |
 | `drive/guard.py` | safety stop: cancels a driving command unless the path is known to be clear |
+| `drive/motor_line.py` | writes wheel speeds as the serial command for the motor driver sketch |
 | `sim/fake_arduino.py` | simulated room, with optional box obstacles, that produces the same serial lines |
 | `sim/vehicle.py` | simulated two-wheel vehicle that scans and moves around the room |
 | `tools/run_sim.py` | command-line runner for the simulator |
